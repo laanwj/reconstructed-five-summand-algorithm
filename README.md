@@ -8,7 +8,7 @@ The document is a surmised reconstruction, not the unpublished manuscript itself
 
 - `reconstructed-five-summand-algorithm.tex`: LaTeX source.
 - `reconstructed-five-summand-algorithm.pdf`: compiled document.
-- `1.webp`, `2.webp`, `3.webp`, `4.webp`: supplied summary images; these are not needed to build the PDF.
+- `source/`: supplied summary pages. See [source/README.md](source/README.md) for their provenance and copyright notice. These files are not needed to build the PDF.
 
 ## Install dependencies on Debian
 
@@ -48,3 +48,7 @@ With `poppler-utils` installed:
 pdfinfo reconstructed-five-summand-algorithm.pdf
 pdftotext reconstructed-five-summand-algorithm.pdf -
 ```
+
+## Authoring information
+
+This was written by Kimi K3.1 Pro.

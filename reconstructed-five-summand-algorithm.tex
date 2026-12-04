@@ -49,12 +49,12 @@
 \maketitle
 
 \begin{abstract}
-The supplied summary analyzes a proposed five-summand attack on the secp256k1 discrete-logarithm problem but does not present the complete algorithm. This document reconstructs that algorithm. The reconstruction is an asymmetric index-calculus method: five implicitly defined hash factor bases supply unique decompositions of randomized targets; a Boolean tensor network finds the decompositions; the first two factor bases are eliminated by short cycles in a bipartite relation graph; and randomized sparse moment recovery extracts the secret scalar from the remaining small-base equations. Two large bases of mean size $B$ and $m-2$ small bases of mean size $L$, balanced by $B=L^2$ and $B^2L^{m-2}=\Theta(q)$, give the conditional exponent $q^{2/(m+2)+o(1)}$. For $m=5$, this is $q^{2/7+o(1)}$. The exponent is asymptotic and depends on a fully charged tensor-contraction cost of $q^{o(1)}$. It does not establish a practical attack on secp256k1. The concrete lower bounds quoted here are those stated in the supplied summary and apply to its specified implementation, not automatically to alternative implementations.
+The supplied summary analyzes a proposed five-summand attack on the secp256k1 discrete-logarithm problem but does not present the complete algorithm. This document reconstructs that algorithm. The reconstruction is an asymmetric index-calculus method: five implicitly defined hash factor bases supply unique decompositions of randomized targets; a Boolean tensor network finds the decompositions; the first two factor bases are eliminated by short cycles in a bipartite relation graph; and randomized sparse moment recovery extracts the secret scalar from the remaining small-base equations. Two large bases of mean size $B$ and $m-2$ small bases of mean size $L$, balanced by $L\sim c q^{1/(m+2)}$ and $B\sim L^2$ for a fixed $c>0$ sufficiently small to satisfy the collision condition, give the conditional exponent $q^{2/(m+2)+o(1)}$. For $m=5$, this is $q^{2/7+o(1)}$. The exponent is asymptotic and depends on a fully charged tensor-contraction cost of $q^{o(1)}$. It does not establish a practical attack on secp256k1. The concrete lower bounds quoted here are those stated in the supplied summary and apply to its specified implementation, not automatically to alternative implementations.
 \end{abstract}
 
 \section{Status and scope}
 
-This is a reconstruction, not a reproduction of the unpublished manuscript cited by the supplied summary. The overall architecture is strongly constrained by the summary's notation and constants. Related public notes cited by the summary supply a matching description of short-cycle elimination and sparse moment recovery. In particular, the occurrences of $k=\lfloor6L\rfloor+1$ and $3k$ length-$k$ dot products in the summary match that construction exactly.
+This is a reconstruction, not a reproduction of the unpublished manuscript cited by the supplied summary. The four images directly supply the decomposition statistic, parameter ledger, recovery dimensions, and cost bounds \cite{supplied-summary}. They do not specify the graph-elimination or moment-recovery mechanism. Those mechanisms come from related public notes cited by the summary \cite{sqdh-notes} and are consistent with the summary's occurrences of $k=\lfloor6L\rfloor+1$ and $3k$ length-$k$ dot products. That consistency supports the reconstruction but does not establish that the unpublished manuscript uses identical machinery.
 
 The document distinguishes three kinds of statement:
 \begin{itemize}
@@ -71,11 +71,11 @@ Let $\G=\langle G\rangle$ be a cyclic group of known prime order $q$, and let
 \[
 P=[a]G
 \]
-be the public key. The objective is to recover $a\in\F_q$. If the desired output is the square-Diffie--Hellman point, recovering $a$ also gives
+be the public key. The objective is to recover $a\in\F_q$; this is the only objective stated in the four images. As an elementary external observation, the related square-Diffie--Hellman notes also consider the output $[a^2]G$ \cite{sqdh-notes}. Recovering $a$ would give
 \[
 [a^2]G=[a]P.
 \]
-Thus this reconstruction does not require an external square-Diffie--Hellman oracle.
+The reconstructed mechanism therefore needs no external square-Diffie--Hellman oracle, but that oracle comparison is not a claim made by the images.
 
 For five-summand relation finding, choose five factor bases with nominal mean sizes
 \[
@@ -115,6 +115,8 @@ $C$ & Relation matrix before graph elimination \\
 $C'$ & Residual relation matrix after large-base cancellation \\
 $k$ & Number of residual rows; $k=\lfloor2(m-2)L\rfloor+1$ \\
 $T$ & Fully charged cost of one target decomposition attempt \\
+$A$ & Number of tests until the key is verified \\
+$W$ & Tests plus successful-trial ordinary dot-product multiplications \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -123,13 +125,9 @@ $T$ & Fully charged cost of one target decomposition attempt \\
 
 \subsection{Definition}
 
-Use an injective $\ell$-bit encoding $\enc(X)$ of group elements. In the elliptic-curve encoding referenced by the summary, $\ell=2b+1$, where $b$ is the field bit length. For secp256k1 this gives $\ell=513$.
+The following affine-hash instantiation is reconstructed from the related public notes. The images state its inclusion and pair-probability properties but do not display the formula below. Use an injective $\ell$-bit encoding $\enc(X)$ of group elements. In the related elliptic-curve encoding, $\ell=2b+1$, where $b$ is the field bit length. For the 513-bit encoding specified by the summary, $\ell=513$.
 
-Choose a prime hash modulus $h>2^\ell$. For each slot $i$, independently sample an affine permutation seed
-\[
-\alpha_i\in\F_h^\times,\qquad \beta_i\in\F_h,
-\]
-and an integer threshold $\tau_i$. Define
+Choose a prime hash modulus $h>2^\ell$. For each slot $i$, sample $\alpha_i$ uniformly from $\F_h^\times$ and $\beta_i$ uniformly from $\F_h$. All seed components are independent, both within a seed and across slots. Choose an integer threshold $1\leq\tau_i\leq h$. Define
 \[
 F_i=\left\{X\in\G:(\alpha_i\enc(X)+\beta_i\bmod h)<\tau_i\right\}.
 \]
@@ -170,7 +168,7 @@ The pointwise inequality
 \[
 \mathbf 1_{\{Z_R=1\}}\geq Z_R-Z_R(Z_R-1)
 \]
-shows why a small collision mass implies many uniquely decomposable targets. The explicit parameter regime uses $\mu H\leq1/32$ and concentration of each $|F_i|$ around $L_i$. A constant fraction of seeds then has singleton target density $\Theta(\mu)$.
+shows why a small collision mass implies many uniquely decomposable targets. The explicit parameter regime uses $\mu H\leq1/32$ and concentration of each $|F_i|$ around $L_i$. The summary's admissible means satisfy $B\geq L\geq4000$, $\mu H\leq1/32$, and the batch conditions in its cited manuscript. A constant fraction of seeds then has singleton target density $\Theta(\mu)$.
 
 This argument is not a Poisson approximation. It uses first and second moments of the actual affine-hash construction.
 
@@ -228,6 +226,8 @@ For fixed arity $m$ and an $O(b)$-edge curve network, this is $2^{o(b)}$. Since 
 
 \section{Randomized targets and labelled relations}
 
+This section and the following two sections describe the related public construction \cite{sqdh-notes}. Their detailed target, graph, and recovery mechanisms are not specified in the four supplied images.
+
 \subsection{Target generation}
 
 For each attempt, sample $u,v\in\F_q$ independently and uniformly, then compute
@@ -258,7 +258,9 @@ Relation selection depends on the seed, target point, and decomposition witness,
 \[
 (u,v)\longmapsto(u+av,v)
 \]
-is a bijection. Conditional on the selected targets and witnesses, the retained $v$ labels therefore remain independent and uniform. This is the property needed by the randomized recovery stage.
+is a bijection. Conditional on the selected targets and witnesses, the retained $v$ labels therefore remain independent and uniform.
+
+The recovery stage uses the signed residual labels $v'$. Conditional on the selected graph and cycles, fixing tree labels and all unused labels leaves the map from the pivot labels to $v'$ a translation, hence a bijection. The residual labels $v'$ are therefore jointly uniform even when cycles share tree edges. This residual-label uniformity, rather than only uniformity of the original $v_j$, is used by randomized recovery.
 
 \subsection{Bounded batch collection}
 
@@ -270,13 +272,23 @@ accepted rows and a cap
 \[
 M=\left\lceil\frac{8N}{\mu}\right\rceil
 \]
-target attempts. If the batch does not finish within the cap, or if a later structural check fails, restart with fresh seeds and labels.
+target attempts. If the batch does not finish within the cap, or if a later structural check fails, restart with a freshly sampled prime modulus $h$, fresh seeds and labels, and fresh recovery randomness. This matches the summary's fresh-modulus trial procedure: duration and success bounds are averaged over $h$ before forming the restart expectation.
 
-For the explicit secp256k1 parameters in the summary, threshold rounding changes $N$ to $2^{75}+1$. Since $\mu$ is approximately $2^{-6}$, the quantity
+For the explicit secp256k1 parameters in the summary, each hash threshold is rounded upward. This increases each mean by less than $q/h<2^{-257}$. The increases in the two large means are positive, giving $N=2^{75}+1$. Define
 \[
-x=\frac{N}{\mu}
+x=\frac{N}{\mu}.
 \]
-is approximately $2^{81}$. The cap $M$ is approximately $2^{84}$.
+For every $h$, the summary proves
+\[
+2^{81}<x\leq2^{81}+64.
+\]
+The upper bound follows from $\mu\geq1/64$. The lower bound uses the separate estimates
+\[
+q>2^{256}(1-2^{-127}),
+\qquad
+V_0<2^{250}(1+2^{-293})^5.
+\]
+The cap $M=\lceil8x\rceil$ is therefore approximately $2^{84}$.
 
 \section{Eliminating the large bases with bipartite cycles}
 
@@ -289,9 +301,9 @@ Construct a bipartite multigraph from the accepted rows:
   \item Each accepted row is an edge joining its first two points.
   \item Repeated points and repeated targets produce separate edge identifiers.
 \end{itemize}
-There are $N=\Theta(B)$ edges and $O(B)$ possible vertices on the seed-concentration event.
+There are $N=\Theta(B)$ edges. On the good-seed event used in the related construction, the first two slots contain at most $4B$ vertices, with $|V|\leq4B\leq N/4$.
 
-Negate the right-slot columns of $C$. The first two blocks then have the form of an oriented vertex--edge incidence matrix. If edges form a directed cycle, alternating their signs gives a row combination whose incidence vector is zero. Every large-base column therefore cancels.
+Negate the right-slot columns of $C$. The first two blocks then have the form of an oriented vertex--edge incidence matrix, with every edge oriented left to right. Consider an undirected cycle and choose a traversal direction. Give each edge row a positive sign when the traversal agrees with its stored orientation and a negative sign otherwise. The signed incidence sum vanishes at every vertex; in the bipartite presentation these signs alternate along the traversal. Every large-base column therefore cancels.
 
 For example, if two parallel edges join the same pair of vertices, their difference cancels both large endpoints. A longer cycle works similarly: each intermediate vertex occurs in exactly two selected edge rows with opposite signs.
 
@@ -325,9 +337,9 @@ The related public construction uses the following deterministic graph partition
   \item Retain the breadth-first tree and all non-tree edges internal to the ball. Delete the ball and discard its boundary edges.
   \item Repeat on the residual graph.
 \end{enumerate}
-The vertex and cut-edge budgets imply that at least $N/2$ retained edges lie outside their trees. Each such edge, together with the tree path between its endpoints, supplies a fundamental cycle of length $O(\log N)$.
+The vertex budget $|V|\leq N/4$ and the cut-edge budget at most $N/4$ imply that at least $N/2$ retained edges lie outside their trees. Each such edge, together with the tree path between its endpoints, supplies a fundamental cycle of length $O(\log N)$.
 
-The exact partition is one implementation of the required cycle finder. The essential algorithmic requirement is a supply of short independent cycle rows with controlled sparsity.
+The exact partition is one implementation of the required cycle finder. The essential algorithmic requirement is a supply of short cycle edge-combination vectors with controlled sparsity. These vectors are linearly independent because each fundamental cycle has coefficient one at its own non-tree edge and coefficient zero at every other non-tree edge. Independence of the resulting residual rows $C'$ is neither guaranteed nor needed. Selecting $k$ such cycles requires $k\leq N/2$; otherwise the batch is rejected and the trial restarts.
 
 \subsection{Number of residual rows}
 
@@ -339,7 +351,7 @@ Choose
 \[
 k=\lfloor2(m-2)L\rfloor+1
 \]
-cycle rows. The resulting residual matrix $C'$ has $k$ rows and fewer than $k$ columns. For $m=5$,
+cycle rows, subject to $k\leq N/2$. The resulting residual matrix $C'$ has $k$ rows and fewer than $k$ columns. For $m=5$,
 \[
 \boxed{k=\lfloor6L\rfloor+1,}
 \]
@@ -373,7 +385,7 @@ A dense nullspace computation is unnecessary. The related construction obtains t
 
 Work over $\F_q$ and perform the following steps:
 \begin{enumerate}
-  \item Sample a uniform diagonal $f\times f$ matrix $D$ and an independent uniform row vector $w\in\F_q^k$.
+  \item Sample $D=\operatorname{diag}(d_1,\ldots,d_f)$, where the $d_i$ are independent uniform elements of $\F_q$ and zero is allowed. Independently sample a uniform row vector $w\in\F_q^k$.
   \item Define
   \[
   \mathcal B=C'DC'^{T}.
@@ -429,24 +441,24 @@ Including sparse matrix products, Berlekamp--Massey, and the scalar moments, the
 \section{Complete reconstructed algorithm}
 
 \begin{enumerate}
-  \item \textbf{Choose parameters.} Select $B,L$, hash thresholds, $N=\lceil16B\rceil$, $M=\lceil8N/\mu\rceil$, and $k=\lfloor2(m-2)L\rfloor+1$.
-  \item \textbf{Seed the slots.} Sample independent affine hashes defining $F_1,\ldots,F_m$, with means $(B,B,L,\ldots,L)$.
+  \item \textbf{Choose parameters.} Select $B,L$ satisfying $B\geq L\geq32m^3$, $\mu H\leq1/32$, and the cited batch conditions; for $m=5$, the numerical condition is $L\geq4000$. Set $N=\lceil16B\rceil$, $M=\lceil8N/\mu\rceil$, and $k=\lfloor2(m-2)L\rfloor+1$.
+  \item \textbf{Seed the slots.} For each independent trial, sample a fresh prime modulus $h$ and independent affine hashes defining $F_1,\ldots,F_m$, with means $(B,B,L,\ldots,L)$.
   \item \textbf{Sample a labelled target.} Draw uniform $u,v$ and compute $R=[u]G+[v]P$.
   \item \textbf{Contract the decomposition network.} Count ordered decompositions of $R$ with one point from each slot.
   \item \textbf{Accept only a singleton.} If the count is not one, reject the target. Otherwise recover the unique tuple, verify its sum and memberships, and store its labelled relation.
-  \item \textbf{Finish or restart the batch.} Stop after $N$ accepted rows. Restart with fresh seeds if the attempt cap or a structural budget is exceeded.
-  \item \textbf{Build the relation graph.} Use first- and second-slot points as bipartite endpoints.
-  \item \textbf{Extract short cycles.} Form $k$ signed cycle combinations that cancel both large-slot blocks.
+  \item \textbf{Finish or restart the batch.} Stop after $N$ accepted rows. Restart with a fresh modulus, seeds, and labels if the attempt cap or a structural budget is exceeded.
+  \item \textbf{Build the relation graph.} Use first- and second-slot points as bipartite endpoints, and check the good-seed vertex budget $|V|\leq4B\leq N/4$.
+  \item \textbf{Extract short cycles.} If $k\leq N/2$, form $k$ signed cycle combinations that cancel both large-slot blocks. Otherwise restart the trial.
   \item \textbf{Form the residual system.} Obtain $C'z_S=u'+av'$ with fewer than $k$ small-base columns.
   \item \textbf{Run sparse moment recovery.} Compute the Krylov moments, derive a candidate $a'$, and verify $[a']G=P$.
-  \item \textbf{Return or restart.} On verification, return $a'$, or return $[a']P$ if the squared point is desired. Otherwise repeat the bounded trial with fresh randomness.
+  \item \textbf{Return or restart.} On verification, return $a'$, or return $[a']P$ if the squared point is desired. Otherwise repeat the bounded trial with a fresh modulus, seeds, targets, and recovery randomness.
 \end{enumerate}
 
 \section{Conditional asymptotic complexity}
 
 \subsection{General arity balance}
 
-Use two large bases of mean size $B$ and $m-2$ small bases of mean size $L$. Then
+Use two large bases of mean size $B$ and $m-2$ small bases of mean size $L$. The related general construction assumes $m\geq3$ and $\min_iL_i\geq32m^3$, which here reduces to $L\geq32m^3$. Then
 \[
 V_0=B^2L^{m-2},
 \qquad
@@ -465,17 +477,17 @@ Graph processing costs $\widetilde O(mB)$, and sparse recovery costs $\widetilde
 
 Choose
 \[
-B=L^2,
+L\sim c q^{1/(m+2)},
 \qquad
-\mu=\Theta(1).
+B\sim L^2,
 \]
-The second condition gives
+where the fixed constant $c>0$ is sufficiently small that $\mu H\leq1/32$ asymptotically. Since $m$ is fixed, $H\to1$, and
 \[
-\frac{B^2L^{m-2}}q
-=\frac{L^{m+2}}q
-=\Theta(1),
+\mu=\frac{B^2L^{m-2}}q
+=\Theta\!\left(\frac{L^{m+2}}q\right)
+=\Theta(1).
 \]
-and therefore
+In particular,
 \[
 L=q^{1/(m+2)+o(1)},
 \qquad
@@ -484,8 +496,8 @@ B=q^{2/(m+2)+o(1)}.
 Ignoring fixed-arity and logarithmic factors, collection now costs
 \[
 \frac{qT}{BL^{m-2}}
-=\frac{qT}{L^m}
-=L^2T,
+=\Theta\!\left(\frac{qT}{L^m}\right)
+=\Theta(L^2T),
 \]
 because $q=\Theta(L^{m+2})$. Recovery costs $\widetilde O(L^2)$. Thus both leading terms balance at $L^2$.
 
@@ -520,6 +532,8 @@ V_0=(2^{71})^2(2^{36})^3=2^{250},
 \qquad
 \mu=\frac{V_0}{q}\approx2^{-6}.
 \]
+Throughout this section, $A$ counts all tests until the key is verified. For any fixed admissible means, $W$ charges one unit per test and one unit per field multiplication in the successful trial's ordinary dot products. It is not a total-runtime measure: contraction work, graph work, failed-trial recovery work, and other costs are excluded. Admissibility requires $B\geq L\geq4000$, $\mu H\leq1/32$, and the batch conditions cited by the summary.
+
 The following table separates the principal quantities.
 \begin{center}
 \begin{tabular}{cl}
@@ -530,20 +544,26 @@ Large-base means & $B=2^{71}$, twice \\
 Small-base means & $L=2^{36}$, three times \\
 Accepted rows & $N=2^{75}+1$ after rounding \\
 Expected decomposition mean & $\mu\approx2^{-6}$ \\
-Collection scale & $x=N/\mu>2^{81}$ \\
+Collection scale & $2^{81}<x=N/\mu\leq2^{81}+64$ \\
 Residual rows & $k=\lfloor6\cdot2^{36}\rfloor+1\approx2^{38.585}$ \\
 Recovery multiplication term & $y=108L^2=108\cdot2^{72}\approx2^{78.755}$ \\
 Best-case tests & $2^{75}+1$ \\
-Expected tests & $2^{81}<\E A<\frac76\,2^{81}$ \\
+Expected tests & $2^{81}<\E A<\frac76\,2^{81}<2^{81.223}$ \\
 Success within $2^{80}$ tests & $\Prb(A\leq2^{80})<2^{-34}$ \\
 Worst case & No finite bound; termination is almost sure \\
-General work measure & $\E W>2^{80.73}$ and $\Prb(W\leq2^{80})<2^{-34}$ \\
+Work $W$ (admissible means) & $\E W>2^{80.73}$ and $\Prb(W\leq2^{80})<2^{-34}$ \\
 Final-batch loop bound & More than $2^{2652}$ iterations in the specified implementation \\
 \bottomrule
 \end{tabular}
 \end{center}
 
-The best case occurs when all $N$ accepted rows arrive consecutively in the first successful trial. The expected-test upper bound includes bounded-trial restarts. There is no finite worst case because arbitrarily many trials can fail, although the probability of repeated failure decreases geometrically.
+The best case occurs when all $N$ accepted rows arrive consecutively in the first successful trial. The expected-test upper bound includes bounded-trial restarts with a fresh modulus for each trial. A full trial succeeds with probability greater than $39/40$, and the probability of needing more than $j$ trials is below $40^{-j}$ for $j\geq1$. There is no finite worst case because arbitrarily many trials can fail, although the probability of repeated failure decreases geometrically.
+
+Write $F_A(D)=\Prb(A\leq D)$ and put $D=2^{80}$. A full trial keeps the equations already collected at the cutoff. The summary also shows that independent runs cut off at $D$ and charged the full $D$ would cost
+\[
+\frac{D}{F_A(D)}>2^{114}
+\]
+tests on average.
 
 For the bit-by-bit decomposition implementation, the summary multiplies
 \[
@@ -552,6 +572,8 @@ For the bit-by-bit decomposition implementation, the summary multiplies
 \underbrace{2^{2565}}_{\text{iterations per call}}
 >2^{2652}.
 \]
+The summary's recursive-root analysis also states $\lambda=\lceil\log_2s\rceil\geq131072$ for the size parameter $s$ and $e>s/\sqrt{\lambda}>2^{131062.5}$, where each call retains $e\geq2565$ Boolean edge variables. Its packing loop visits at least one pair per edge. The displayed $2^{2565}$ per-call bound is the weaker common bound used for either the direct-summation or recursive branch.
+
 This lower bound concerns the final successful batch alone. It is not a bound on every possible decomposition algorithm.
 
 \section{Why the asymptotic improvement is not a practical break}
@@ -564,7 +586,9 @@ The supplied summary's concrete analysis shows that its specified routines are e
 
 \subsection{Units must be compared consistently}
 
-Target attempts, accepted relations, field multiplications, elliptic-curve group operations, tensor-entry evaluations, and loop iterations are different units. The expected $2^{81}$ target count cannot be compared directly with Pollard's approximately $2^{128}$ group operations without charging the work per target.
+Target attempts, accepted relations, field multiplications, elliptic-curve group operations, tensor-entry evaluations, and loop iterations are different units. The expected $2^{81}$ target count cannot be compared directly with the order-$2^{128}$ group-operation cost of Pollard's rho under the usual random-walk model without charging the work per target.
+
+The summary quantifies the comparison: a total expected budget of $2^{128}$ operations would permit fewer than $2^{47}$ operations per test on average, even before recovery. This average is the expected work on all tests divided by $\E A$.
 
 Likewise, the final-batch loop bound is not a group-operation bound. It is a lower bound on one particular implementation's internal work.
 
@@ -574,11 +598,11 @@ The construction stores $N=\Theta(B)$ accepted rows and retains the relation gra
 
 \subsection{There is no generic-group contradiction}
 
-Pollard's rho is optimal in the generic-group model. The reconstructed algorithm is not generic: it reads point coordinates and evaluates field equations and hash predicates. Its conditional asymptotic improvement therefore does not contradict generic-group lower bounds.
+Pollard's rho matches the generic-group $\Theta(\sqrt q)$ complexity lower bound asymptotically. The reconstructed algorithm is not generic: it reads point coordinates and evaluates field equations and hash predicates. Its conditional asymptotic improvement therefore does not contradict generic-group lower bounds.
 
 \subsection{Scope of the reconstruction}
 
-The short-cycle partition and randomized moment procedure are corroborated by related public notes, not fully specified in the four supplied images. The unpublished manuscript may use a different readout or proof organization. Any implementation should be checked against the actual source when it becomes available.
+The target labelling, short-cycle partition, and randomized moment procedure come from related public notes \cite{sqdh-notes}; they are not specified in the four supplied images. Their consistency with the summary's $k$ and $3k$ ledger supports the reconstruction but does not prove that the unpublished manuscript uses identical machinery. The images do explicitly specify the bit-by-bit readout for the costed implementation. Weighted readout is an external alternative requiring a separate cost analysis. Any implementation should be checked against the actual source when it becomes available.
 
 \section{Conclusion}
 
@@ -589,7 +613,7 @@ The surmised algorithm is a five-list, asymmetric index-calculus attack with fou
   \item cancellation of two large factor bases through short bipartite cycles;
   \item randomized sparse recovery of $a$ from the remaining small-base equations.
 \end{enumerate}
-The balance $B=L^2$ and $B^2L^{m-2}=\Theta(q)$ explains the conditional $q^{2/(m+2)+o(1)}$ exponent and, for $m=5$, the advertised $q^{2/7+o(1)}$ leading term. The same reconstruction also explains the summary's concrete quantities $N\approx16B$, $k=\lfloor6L\rfloor+1$, and $3k$ recovery dot products.
+The balance $B\sim L^2$, with $L\sim c q^{1/(m+2)}$ and a fixed $c>0$ sufficiently small to satisfy $\mu H\leq1/32$, explains the conditional $q^{2/(m+2)+o(1)}$ exponent and, for $m=5$, the advertised $q^{2/7+o(1)}$ leading term. The same reconstruction also explains the summary's concrete quantities $N\approx16B$, $k=\lfloor6L\rfloor+1$, and $3k$ recovery dot products.
 
 The result is mathematically interesting as a conditional asymptotic construction. The supplied summary simultaneously demonstrates why its specified 256-bit implementation cannot be regarded as a practical secp256k1 attack.
 
